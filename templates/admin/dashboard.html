@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Security Hardening{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2>📊 Admin Dashboard</h2>
+    <p>Welcome, <strong>{{ admin_username }}</strong>! Monitor security events and system status.</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card stat-primary">
+        <div class="stat-icon">📈</div>
+        <div class="stat-content">
+            <h3>{{ stats.total }}</h3>
+            <p>Total Attacks</p>
+        </div>
+    </div>
+    
+    <div class="stat-card stat-danger">
+        <div class="stat-icon">💉</div>
+        <div class="stat-content">
+            <h3>{{ stats.sqli_count }}</h3>
+            <p>SQL Injection</p>
+        </div>
+    </div>
+    
+    <div class="stat-card stat-warning">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-content">
+            <h3>{{ stats.xss_count }}</h3>
+            <p>XSS Attacks</p>
+        </div>
+    </div>
+    
+    <div class="stat-card stat-info">
+        <div class="stat-icon">🕐</div>
+        <div class="stat-content">
+            <h3>{{ stats.recent_24h }}</h3>
+            <p>Last 24 Hours</p>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-content">
+    <div class="card">
+        <div class="card-header">
+            <h3>Recent Attack Logs</h3>
+            <a href="{{ url_for('admin_logs') }}" class="btn btn-sm btn-secondary">View All Logs</a>
+        </div>
+        <div class="card-body">
+            {% if recent_logs %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>IP Address</th>
+                            <th>Attack Type</th>
+                            <th>Payload Preview</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in recent_logs %}
+                        <tr>
+                            <td>{{ log.time }}</td>
+                            <td><code class="ip-address">{{ log.ip }}</code></td>
+                            <td><span class="attack-badge badge-{{ log.type.lower().replace(' ', '-') }}">{{ log.type }}</span></td>
+                            <td><code class="payload-preview">{{ log.payload[:50] }}{% if log.payload|length > 50 %}...{% endif %}</code></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>No attacks detected yet. System is secure! 🎉</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if stats.top_ips %}
+    <div class="card">
+        <div class="card-header">
+            <h3>Top Attacking IPs</h3>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>IP Address</th>
+                            <th>Attack Count</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ip_stat in stats.top_ips %}
+                        <tr>
+                            <td><code class="ip-address">{{ ip_stat.ip_address }}</code></td>
+                            <td><strong>{{ ip_stat.count }}</strong></td>
+                            <td>
+                                <a href="{{ url_for('admin_logs', ip_address=ip_stat.ip_address) }}" class="btn btn-sm btn-primary">View Logs</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

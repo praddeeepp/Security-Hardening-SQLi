@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Security Hardening{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Input Security Testing</h2>
+    <p class="subtitle">Test your input against SQL Injection and XSS attacks</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Enter Your Input</h3>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{{ url_for('submit') }}" class="input-form" id="inputForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            
+            <div class="form-group">
+                <label for="user_input">Input Text:</label>
+                <textarea 
+                    id="user_input" 
+                    name="user_input" 
+                    class="form-control" 
+                    placeholder="Enter text to test (e.g., &lt;script&gt;alert('XSS')&lt;/script&gt; or SELECT * FROM users)"
+                    required
+                    rows="4"
+                    maxlength="1000"
+                ></textarea>
+                <small class="form-hint">Maximum 1000 characters. All inputs are validated and sanitized.</small>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span class="btn-icon">🔒</span>
+                    Submit Securely
+                </button>
+                <button type="reset" class="btn btn-secondary">Clear</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="info-cards">
+    <div class="info-card">
+        <div class="info-icon">🛡️</div>
+        <h4>SQL Injection Protection</h4>
+        <p>All database queries use parameterized statements to prevent SQL injection attacks.</p>
+    </div>
+    <div class="info-card">
+        <div class="info-icon">🔐</div>
+        <h4>XSS Prevention</h4>
+        <p>Input sanitization and output encoding protect against Cross-Site Scripting attacks.</p>
+    </div>
+    <div class="info-card">
+        <div class="info-icon">⚡</div>
+        <h4>Rate Limiting</h4>
+        <p>Built-in rate limiting prevents brute-force and DoS attacks.</p>
+    </div>
+    <div class="info-card">
+        <div class="info-icon">📊</div>
+        <h4>Attack Logging</h4>
+        <p>All detected attacks are logged to MySQL database for analysis.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Character counter
+    const textarea = document.getElementById('user_input');
+    const form = document.getElementById('inputForm');
+    
+    if (textarea) {
+        textarea.addEventListener('input', function() {
+            const length = this.value.length;
+            const hint = this.nextElementSibling;
+            if (hint) {
+                hint.textContent = `${length}/1000 characters. All inputs are validated and sanitized.`;
+            }
+        });
+    }
+</script>
+{% endblock %}

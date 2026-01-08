@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Result - Security Hardening{% endblock %}
+
+{% block content %}
+<div class="result-page">
+    {% if attack %}
+    <div class="alert alert-danger">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-content">
+            <h3>{{ result }}</h3>
+            <p><strong>Attack Type:</strong> <span class="attack-badge">{{ attack }}</span></p>
+            <p><strong>Input Preview:</strong> <code class="payload-preview">{{ input_preview }}</code></p>
+            <p class="alert-message">This attack attempt has been logged and blocked. Your system is protected.</p>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-success">
+        <div class="alert-icon">✓</div>
+        <div class="alert-content">
+            <h3>{{ result }}</h3>
+            <p><strong>Input Preview:</strong> <code class="payload-preview">{{ input_preview }}</code></p>
+            <p class="alert-message">Your input has been processed securely and stored in the database.</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="result-actions">
+        <a href="{{ url_for('index') }}" class="btn btn-primary">
+            <span class="btn-icon">←</span>
+            Test Another Input
+        </a>
+        {% if session.get('admin_logged_in') %}
+        <a href="{{ url_for('admin_logs') }}" class="btn btn-secondary">
+            <span class="btn-icon">📊</span>
+            View Attack Logs
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="security-info">
+        <h4>Security Measures Applied:</h4>
+        <ul class="security-list">
+            <li>✓ Input validation and sanitization</li>
+            <li>✓ Parameterized database queries</li>
+            <li>✓ Output encoding for XSS prevention</li>
+            <li>✓ CSRF token validation</li>
+            <li>✓ Rate limiting protection</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

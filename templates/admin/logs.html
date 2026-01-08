@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Attack Logs - Security Hardening{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>📋 Attack Logs</h2>
+    <p>View and filter security attack logs from MySQL database</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Filter Logs</h3>
+    </div>
+    <div class="card-body">
+        <form method="get" action="{{ url_for('admin_logs') }}" class="filter-form">
+            <div class="filter-grid">
+                <div class="form-group">
+                    <label for="attack_type">Attack Type:</label>
+                    <select id="attack_type" name="attack_type" class="form-control">
+                        <option value="">All Types</option>
+                        {% for atype in attack_types %}
+                        <option value="{{ atype }}" {% if current_filters.attack_type == atype %}selected{% endif %}>
+                            {{ atype }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="ip_address">IP Address:</label>
+                    <input 
+                        type="text" 
+                        id="ip_address" 
+                        name="ip_address" 
+                        class="form-control" 
+                        placeholder="e.g., 192.168.1.1"
+                        value="{{ current_filters.ip_address }}"
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="date_from">From Date:</label>
+                    <input 
+                        type="date" 
+                        id="date_from" 
+                        name="date_from" 
+                        class="form-control"
+                        value="{{ current_filters.date_from }}"
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="date_to">To Date:</label>
+                    <input 
+                        type="date" 
+                        id="date_to" 
+                        name="date_to" 
+                        class="form-control"
+                        value="{{ current_filters.date_to }}"
+                    >
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span class="btn-icon">🔍</span>
+                    Apply Filters
+                </button>
+                <a href="{{ url_for('admin_logs') }}" class="btn btn-secondary">Clear Filters</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Attack Logs ({{ logs|length }} records)</h3>
+    </div>
+    <div class="card-body">
+        {% if logs %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Timestamp</th>
+                        <th>IP Address</th>
+                        <th>Attack Type</th>
+                        <th>Payload</th>
+                        <th>User Agent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.id }}</td>
+                        <td>{{ log.time }}</td>
+                        <td><code class="ip-address">{{ log.ip }}</code></td>
+                        <td>
+                            <span class="attack-badge badge-{{ log.type.lower().replace(' ', '-') }}">
+                                {{ log.type }}
+                            </span>
+                        </td>
+                        <td>
+                            <code class="payload-preview" title="{{ log.payload }}">
+                                {{ log.payload[:80] }}{% if log.payload|length > 80 %}...{% endif %}
+                            </code>
+                        </td>
+                        <td class="user-agent">{{ log.user_agent[:50] }}{% if log.user_agent|length > 50 %}...{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No logs found matching the current filters.</p>
+            <a href="{{ url_for('admin_logs') }}" class="btn btn-primary">View All Logs</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
